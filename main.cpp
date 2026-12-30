@@ -3,7 +3,7 @@
 
 #include <stdlib.h>
 #include <pthread.h>
-#include <execinfo.h>
+#include <unistd.h>
 
 #include <iostream>
 using namespace std;
@@ -49,9 +49,6 @@ void* thread2(void* arg)
 
 int main()
 {
-   void* buffer[255];
-   backtrace(buffer, sizeof(buffer));
-
    pthread_t tid1;
    pthread_create(&tid1,NULL,thread1,NULL);
 

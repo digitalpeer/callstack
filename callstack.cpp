@@ -8,6 +8,7 @@
 #include "CLockGuard.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <execinfo.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -114,8 +115,9 @@ int GetCallstack(pthread_t threadId, void **buffer, int size)
    // call _callstack_signal_handler in target thread
    if(pthread_kill((pthread_t)threadId, CALLSTACK_SIG) != 0)
    {
-      assert(0);
-      // something failed ...
+      // Target thread no longer exists, or the signal could not be
+      // delivered. Degrade gracefully instead of aborting.
+      cerr << "GetCallstack: pthread_kill failed: " << strerror(errno) << endl;
       return 0;
    }
 
@@ -143,9 +145,20 @@ void print_backtrace(pthread_t tid)
    std::cout << "Backtrace for " << tid << std::endl;
 
    void* buffer[255];
-   int size = GetCallstack(tid,buffer,sizeof(buffer));
+   int size = GetCallstack(tid, buffer, sizeof(buffer)/sizeof(buffer[0]));
+
+   if (size <= 0)
+   {
+      std::cout << "  <no backtrace available>" << std::endl;
+      return;
+   }
 
    char** funcNames = backtrace_symbols( buffer, size );
+   if (funcNames == NULL)
+   {
+      std::cout << "  <backtrace_symbols failed>" << std::endl;
+      return;
+   }
 
    for (int i = 0; i < size; i++ )
       std::cout << funcNames[i] << std::endl;

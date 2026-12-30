@@ -73,7 +73,7 @@ bool operator<(const timespec& lhs,const timespec& rhs)
 bool CMutex::timedlock(const timespec& relative)
 {
    struct timespec start;
-   clock_gettime(CLOCK_REALTIME,&start);
+   clock_gettime(CLOCK_MONOTONIC,&start);
 
    struct timespec now;
 
@@ -82,7 +82,7 @@ bool CMutex::timedlock(const timespec& relative)
       if (trylock())
 	 return true;
 
-      clock_gettime(CLOCK_REALTIME,&now);
+      clock_gettime(CLOCK_MONOTONIC,&now);
    } 
    while (diff(start,now) < relative);
 
