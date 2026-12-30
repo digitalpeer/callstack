@@ -125,5 +125,5 @@ Being honest about the limits of the approach:
 The guts of the callstack capture (`callstack.cpp`) are based on
 `Debug_GetCallstack.cpp` from [OpenLieroX](https://github.com/openlierox/openlierox)
 by Albert Zeyer (2012), which is **LGPL** code. The mutex wrapper, lock guard
-and demo are original to this repository. The repository as a whole has no
-LICENSE file yet — see the git history for the provenance note.
+and demo are original to this repository. The repository as a whole is
+licensed under the GNU Lesser General Public License v3 (see `LICENSE`).
